@@ -15,6 +15,7 @@ Module submodules are checked out by `git submodule update --init --recursive`. 
 separate checkouts. Nothing fetched or linked is copied into either repository.
 """
 import hashlib
+import os
 from pathlib import Path
 
 from .config import KINDS, LOCAL_KINDS, load_toml
@@ -158,6 +159,8 @@ def resolve(ctx):
 
 def update_submodules(ctx):
     """Check out module submodules recorded by this repository and the device repository."""
+    if os.environ.get('UNIXNU_SKIP_SUBMODULES') == '1':
+        return
     for base in (ctx.root, ctx.device):
         if not (base / '.gitmodules').is_file():
             continue
